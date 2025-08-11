@@ -1,0 +1,22 @@
+npm install @chainlink/contracts
+删除：npm uninstall @chainlink/contracts
+dev：npm install @chainlink/contracts --save-dev
+
+** 编译所有在 contracts 下的合约：
+npx hardhat compile
+
+执行：npx hardhat run scripts/deployFundMe.js --network sepolia
+
+npm install --save-dev dotenv
+npm install --save-dev @chainlink/env-enc
+    * npx env-enc set-pw
+    * npx env-enc set
+
+hardhat verify: https://hardhat.org/hardhat-runner/plugins/nomicfoundation-hardhat-verify
+    * npx hardhat verify --network sepolia 0xA050229F53cd2113645c1788D8a0B1E6d60fe2C7 "10" 
+        * 需要配置 ehterscan api key :  https://etherscan.io/apidashboard
+
+
+用了task后，执行：
+    npx hardhat deploy-fundme --network sepolia         
+    npx hardhat interact-fundme --addr 0xc3392592342ojwfafafaaf --network sepolia
