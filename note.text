@@ -20,3 +20,19 @@ hardhat verify: https://hardhat.org/hardhat-runner/plugins/nomicfoundation-hardh
 用了task后，执行：
     npx hardhat deploy-fundme --network sepolia         
     npx hardhat interact-fundme --addr 0xc3392592342ojwfafafaaf --network sepolia
+
+执行test
+    npx hardhat test (--network sepolia)    (默认会执行所有test)
+
+npm install -D hardhat-deploy   (-D 其实就是 --save-dev 的缩写)
+文件夹：/deplay
+    * npx hardhat deploy --network sepolia (不加 --network 默认是 harhat 的本地网络)
+    * npx hardhat deploy --tags all --network sepolia (部署所有 tag 的合约)
+    * hardhat 会创建目录 deployments 存放部署后的信息，包括 abi 和地址等，如果想重新部署新的 用下面命令：
+        // remove deployments directory or add --reset flag if you redeploy the contract
+        * npx hardhat deploy --network sepolia --reset
+
+// https://github.com/wighawag/hardhat-deploy-ethers#readme
+npm install --save-dev @nomicfoundation/hardhat-chai-matchers @nomicfoundation/hardhat-ethers @typechain/hardhat hardhat-gas-reporter solidity-coverage        
+
+npx hardhat coverage

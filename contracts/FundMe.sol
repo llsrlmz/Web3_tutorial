@@ -16,7 +16,8 @@ import {AggregatorV3Interface} from "@chainlink/contracts/src/v0.8/shared/interf
 
 contract FundMe {
 
-    AggregatorV3Interface internal dataFeed;
+    // AggregatorV3Interface internal dataFeed;
+    AggregatorV3Interface public dataFeed;
 
     mapping(address => uint256) public fundersToAmount;
 
@@ -33,14 +34,19 @@ contract FundMe {
 
     bool public getFundSuccess;
 
+    event FundWithdrawByOwner(uint256);
+
+    event RefundByFunder(address, uint256);
+
     /**
      * Network: Sepolia
      * Aggregator: BTC/USD
      * Address: 0x1b44F3514812d835EB1BDB0acB33d3fA3351Ee43
      */
-    constructor(uint256 _lockTime) {
+    constructor(uint256 _lockTime, address dataFeedAddr) {
         dataFeed = AggregatorV3Interface(
-            0x694AA1769357215DE4FAC081bf1f309aDC325306  // ETH/USD
+            dataFeedAddr
+            // 0x694AA1769357215DE4FAC081bf1f309aDC325306  // ETH/USD
             // 0x1b44F3514812d835EB1BDB0acB33d3fA3351Ee43
         );
         owner = msg.sender;
@@ -53,8 +59,8 @@ contract FundMe {
         require(convertEthToUsd(msg.value) >= MINIMUM_VALUE, "Send more ETH");
         // fundersToAmount[msg.sender] = fundersToAmount[msg.sender] + msg.value;
         require(block.timestamp < deploymentTimestamp + lockTime, "window is closed");
-        // fundersToAmount[msg.sender] = msg.value;
-        fundersToAmount[msg.sender] += msg.value;
+        fundersToAmount[msg.sender] = msg.value;
+        // fundersToAmount[msg.sender] += msg.value;
     }
 
     /**
@@ -86,7 +92,7 @@ contract FundMe {
     //     return msg.value;
     // }
 
-    function trransferOnwership(address newOwner) public onlyOwner {
+    function transferOnwership(address newOwner) public onlyOwner {
         // require(msg.sender == owner, "this function cna only be called by owner");
         owner = newOwner;
     }
@@ -109,20 +115,24 @@ contract FundMe {
                    (success, ) = payable(msg.sender).call{value: address(this).balance}("");
         */
         bool success;
-        (success, ) = payable(msg.sender).call{value: address(this).balance}("");
+        uint256 balance = address(this).balance;
+        (success, ) = payable(msg.sender).call{value: balance}("");
         require(success, "transfer tx failed");
         fundersToAmount[msg.sender] = 0;
         getFundSuccess = true;  // falg
+        // emit event
+        emit FundWithdrawByOwner(balance);
     }
 
     function refund() external windowClose {
         require(convertEthToUsd(address(this).balance) < TARGET, "Target is reached");
         uint256 amount = fundersToAmount[msg.sender];
         require(amount != 0, "there is no fund for you");
+        fundersToAmount[msg.sender] = 0;
          bool success;
         (success, ) = payable(msg.sender).call{value: amount}("");
         require(success, "transfer tx failed");
-        fundersToAmount[msg.sender] = 0;
+        emit RefundByFunder(msg.sender, amount);
     }
 
     function setFunderTOAmount(address funder, uint256 amountToUpdate) external {
@@ -140,7 +150,7 @@ contract FundMe {
     }
 
     modifier onlyOwner() {
-        require(msg.sender == owner, "this function cna only be called by owner");
+        require(msg.sender == owner, "this function can only be called by owner");
         _;
     }
 

@@ -4,6 +4,10 @@ require("@chainlink/env-enc").config();
 // require("./tasks/deploy-fundme.js");
 // require("./tasks/interact-fundme.js");
 require("./tasks")  // 自动会找目录下 index.js 里的 exports
+require("hardhat-deploy");
+require("@nomicfoundation/hardhat-ethers");
+require("hardhat-deploy");
+require("hardhat-deploy-ethers");
 
 const SEPOLIA_URL = process.env.SEPOLIA_URL
 const PRIVATE_KEY = process.env.PRIVATE_KEY
@@ -31,7 +35,27 @@ module.exports = {
       chainId: 11155111,  // Sepolia的chainId
     }
   },
+  mocha: {
+    timeout: 500000,
+  },
   etherscan: {
     apiKey: ETHERSCAN_API_KEY
+  },
+  namedAccounts: {
+    firstAccount: {
+      default: 0,  // 默认使用第一个账户作为部署者
+      // 11155111: 0,  // Sepolia的chainId
+    },
+    secondAccount: {
+      default: 1,  // 第二个账户作为用户1
+      // 11155111: 1,  // Sepolia的chainId
+    }
+  },
+  gasReporter: {
+    enabled: true,  // 是否开启gas报告
+    // outputFile: "gas-report.txt",
+    // noColors: true,
+    // currency: "USD",
+    // coinmarketcap: process.env.COINMARKETCAP_API_KEY,
   }
 };
